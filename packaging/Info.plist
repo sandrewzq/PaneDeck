@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>en</string>
+  <key>CFBundleExecutable</key>
+  <string>PaneDeck</string>
+  <key>CFBundleIdentifier</key>
+  <string>com.panedeck.app</string>
+  <key>CFBundleInfoDictionaryVersion</key>
+  <string>6.0</string>
+  <key>CFBundleName</key>
+  <string>PaneDeck</string>
+  <key>CFBundleDisplayName</key>
+  <string>PaneDeck</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleShortVersionString</key>
+  <string>0.5.1</string>
+  <key>CFBundleVersion</key>
+  <string>1</string>
+  <key>LSMinimumSystemVersion</key>
+  <string>14.0</string>
+  <key>LSApplicationCategoryType</key>
+  <string>public.app-category.utilities</string>
+  <key>NSDocumentsFolderUsageDescription</key>
+  <string>PaneDeck needs access to your Documents folder to display its contents.</string>
+  <key>NSDesktopFolderUsageDescription</key>
+  <string>PaneDeck needs access to your Desktop folder to display its contents.</string>
+  <key>NSDownloadsFolderUsageDescription</key>
+  <string>PaneDeck needs access to your Downloads folder to display its contents.</string>
+  <key>NSHighResolutionCapable</key>
+  <true/>
+  <key>CFBundleSupportedPlatforms</key>
+  <array>
+    <string>MacOSX</string>
+  </array>
+</dict>
+</plist>

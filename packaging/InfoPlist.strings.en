@@ -1,0 +1,3 @@
+"NSDocumentsFolderUsageDescription" = "PaneDeck needs access to your Documents folder to display its contents.";
+"NSDesktopFolderUsageDescription" = "PaneDeck needs access to your Desktop folder to display its contents.";
+"NSDownloadsFolderUsageDescription" = "PaneDeck needs access to your Downloads folder to display its contents.";

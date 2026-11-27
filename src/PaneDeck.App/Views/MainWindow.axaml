@@ -1,0 +1,223 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PaneDeck.App.ViewModels"
+        xmlns:views="using:PaneDeck.App.Views"
+        xmlns:controls="using:PaneDeck.App.Controls"
+        x:Class="PaneDeck.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding Title}"
+        Width="1280"
+        Height="800"
+        MinWidth="1100"
+        MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        KeyDown="OnWindowKeyDown">
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Meta+T" Command="{Binding ActivePane.NewTabCommand}" />
+    <KeyBinding Gesture="Ctrl+Tab" Command="{Binding ActivePane.SelectNextTabCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+Tab" Command="{Binding ActivePane.SelectPreviousTabCommand}" />
+  </Window.KeyBindings>
+  <Window.Styles>
+    <Style Selector="Button.layout">
+      <Setter Property="Padding" Value="7,3" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="MinWidth" Value="30" />
+      <Setter Property="Margin" Value="0,0,4,0" />
+    </Style>
+    <Style Selector="Button.layout.active">
+      <Setter Property="Background" Value="#2F6FEB" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Border.pane">
+      <Setter Property="BorderBrush" Value="#33000000" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Background" Value="White" />
+    </Style>
+    <Style Selector="Border.pane.active">
+      <Setter Property="BorderBrush" Value="#2F6FEB" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="ItemsControl.pane-host > ContentPresenter">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    </Style>
+  </Window.Styles>
+
+  <Grid RowDefinitions="Auto,*">
+    <Border Padding="12,8"
+            BorderThickness="0,0,0,1"
+            BorderBrush="#22000000">
+      <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto">
+        <TextBlock Text="PaneDeck"
+                   FontSize="15"
+                   FontWeight="SemiBold"
+                   VerticalAlignment="Center"
+                   Margin="0,0,16,0" />
+
+        <Menu Grid.Column="1"
+              Background="Transparent"
+              VerticalAlignment="Center"
+              Margin="0,0,12,0">
+          <MenuItem Header="文件">
+            <MenuItem Header="新建文件夹…"
+                      Command="{Binding ActivePane.NewFolderCommand}"
+                      ToolTip.Tip="⌘⇧N" />
+            <Separator />
+            <MenuItem Header="复制"
+                      Command="{Binding ActivePane.CopySelectionCommand}"
+                      ToolTip.Tip="⌘C" />
+            <MenuItem Header="剪切"
+                      Command="{Binding ActivePane.CutSelectionCommand}"
+                      ToolTip.Tip="⌘X" />
+            <MenuItem Header="粘贴"
+                      Command="{Binding ActivePane.PasteCommand}"
+                      ToolTip.Tip="⌘V" />
+            <Separator />
+            <MenuItem Header="移到废纸篓…"
+                      Command="{Binding ActivePane.DeleteSelectionCommand}"
+                      ToolTip.Tip="⌘⌫" />
+            <MenuItem Header="撤销上一步"
+                      Command="{Binding ActivePane.UndoCommand}"
+                      ToolTip.Tip="⌘Z" />
+            <Separator />
+            <MenuItem Header="刷新" Command="{Binding ActivePane.RefreshCommand}" />
+          </MenuItem>
+        </Menu>
+
+        <StackPanel Grid.Column="2"
+                    Orientation="Horizontal"
+                    VerticalAlignment="Center">
+          <TextBlock Text="布局"
+                     FontSize="11"
+                     Foreground="#88000000"
+                     VerticalAlignment="Center"
+                     Margin="0,0,6,0" />
+          <Button Classes="layout"
+                  Classes.active="{Binding IsSingleLayout}"
+                  Content="1"
+                  Command="{Binding SetLayoutCommand}"
+                  CommandParameter="Single"
+                  ToolTip.Tip="单窗格" />
+          <Button Classes="layout"
+                  Classes.active="{Binding IsTwoColumnsLayout}"
+                  Content="2▥"
+                  Command="{Binding SetLayoutCommand}"
+                  CommandParameter="TwoColumns"
+                  ToolTip.Tip="左右双窗格" />
+          <Button Classes="layout"
+                  Classes.active="{Binding IsTwoRowsLayout}"
+                  Content="2▤"
+                  Command="{Binding SetLayoutCommand}"
+                  CommandParameter="TwoRows"
+                  ToolTip.Tip="上下双窗格" />
+          <Button Classes="layout"
+                  Classes.active="{Binding IsQuadLayout}"
+                  Content="4⊞"
+                  Command="{Binding SetLayoutCommand}"
+                  CommandParameter="Quad"
+                  ToolTip.Tip="四窗格" />
+        </StackPanel>
+
+        <TextBlock Grid.Column="4"
+                   Text="{Binding VersionText}"
+                   FontSize="11"
+                   Foreground="#88000000"
+                   VerticalAlignment="Center"
+                   Margin="0,0,12,0" />
+        <TextBlock Grid.Column="5"
+                   Text="{Binding NativeStatus}"
+                   FontSize="11"
+                   Foreground="#88000000"
+                   VerticalAlignment="Center"
+                   Margin="0,0,12,0" />
+        <Button Grid.Column="6"
+                Content="＋ 新窗口"
+                Click="OnNewWindowClick"
+                ToolTip.Tip="新建窗口（⌘N）"
+                Padding="10,3"
+                FontSize="11"
+                VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1" ColumnDefinitions="220,1,*">
+      <Border Grid.Column="0" Background="#F7F7F7" Padding="8">
+        <Grid RowDefinitions="Auto,170,Auto,*">
+          <TextBlock Text="位置"
+                     FontSize="11"
+                     Foreground="#88000000"
+                     Margin="4,2,0,6" />
+          <ListBox Grid.Row="1"
+                   x:Name="PlacesList"
+                   ItemsSource="{Binding Places}"
+                   SelectionChanged="OnPlaceSelected">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:Place">
+                <Grid ColumnDefinitions="Auto,*" ToolTip.Tip="{Binding Path}">
+                  <TextBlock Text="{Binding Glyph}" Margin="0,0,8,0" />
+                  <TextBlock Grid.Column="1"
+                             Text="{Binding Name}"
+                             TextTrimming="CharacterEllipsis" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+
+          <TextBlock Grid.Row="2"
+                     Text="目录"
+                     FontSize="11"
+                     Foreground="#88000000"
+                     Margin="4,8,0,4" />
+          <TreeView Grid.Row="3"
+                    x:Name="DirectoryTree"
+                    ItemsSource="{Binding TreeRoots}"
+                    SelectionChanged="OnTreeSelectionChanged"
+                    Background="Transparent"
+                    BorderThickness="0">
+            <TreeView.Styles>
+              <Style Selector="TreeViewItem">
+                <Setter Property="ItemsSource" Value="{ReflectionBinding Children}" />
+                <Setter Property="IsExpanded" Value="{ReflectionBinding IsExpanded, Mode=TwoWay}" />
+                <Setter Property="IsSelected" Value="{ReflectionBinding IsSelected, Mode=TwoWay}" />
+              </Style>
+            </TreeView.Styles>
+            <TreeView.ItemTemplate>
+              <DataTemplate x:DataType="vm:DirectoryNode">
+                <TextBlock Text="{Binding Name}"
+                           ToolTip.Tip="{Binding Path}"
+                           FontSize="12"
+                           TextTrimming="CharacterEllipsis" />
+              </DataTemplate>
+            </TreeView.ItemTemplate>
+          </TreeView>
+        </Grid>
+      </Border>
+      <Border Grid.Column="1" Background="#22000000" />
+
+      <ItemsControl Grid.Column="2"
+                    Classes="pane-host"
+                    Background="#EEEEEE"
+                    ItemsSource="{Binding VisiblePanes}"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <controls:PaneLayoutPanel Layout="{Binding Layout}"
+                                      Background="Transparent"
+                                      ColumnRatio="{Binding ColumnRatio, Mode=TwoWay}"
+                                      RowRatio="{Binding RowRatio, Mode=TwoWay}" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:PaneViewModel">
+            <Border Classes="pane"
+                    Classes.active="{Binding IsActive}"
+                    Margin="1">
+              <views:PaneView />
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Grid>
+  </Grid>
+</Window>

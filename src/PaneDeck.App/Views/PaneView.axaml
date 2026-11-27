@@ -1,0 +1,345 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PaneDeck.App.ViewModels"
+             x:Class="PaneDeck.App.Views.PaneView"
+             x:DataType="vm:PaneViewModel"
+             PointerPressed="OnPanePointerPressed"
+             KeyDown="OnPaneKeyDown">
+  <UserControl.Styles>
+    <Style Selector="Border.tab">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="#22000000" />
+      <Setter Property="BorderThickness" Value="0,0,1,0" />
+      <Setter Property="Padding" Value="2,0" />
+    </Style>
+    <Style Selector="Border.tab.active">
+      <Setter Property="Background" Value="#E8F0FE" />
+      <Setter Property="BorderBrush" Value="#2F6FEB" />
+      <Setter Property="BorderThickness" Value="0,0,0,2" />
+    </Style>
+  </UserControl.Styles>
+  <DockPanel>
+    <Border DockPanel.Dock="Top"
+            Padding="6,3"
+            Background="#F7F7F8"
+            BorderThickness="0,0,0,1"
+            BorderBrush="#22000000">
+      <DockPanel>
+        <Button DockPanel.Dock="Right"
+                Content="+"
+                Command="{Binding NewTabCommand}"
+                ToolTip.Tip="新建标签页（⌘T）"
+                Padding="7,1"
+                Margin="4,0,0,0" />
+        <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Disabled">
+          <ItemsControl ItemsSource="{Binding Tabs}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="2" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PaneTab">
+                <Border Classes="tab" Classes.active="{Binding IsActive}">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <Button Content="{Binding Header}"
+                            Click="OnTabClick"
+                            Padding="8,2"
+                            FontSize="12"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            ToolTip.Tip="{Binding Path}" />
+                    <Button Grid.Column="1"
+                            Content="×"
+                            IsVisible="{Binding CanClose}"
+                            Click="OnTabCloseClick"
+                            Padding="5,1"
+                            FontSize="12"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            ToolTip.Tip="关闭标签页（⌘W）" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+    <Border DockPanel.Dock="Top"
+            Padding="8"
+            BorderThickness="0,0,0,1"
+            BorderBrush="#22000000">
+      <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,*">
+        <TextBlock Text="●"
+                   IsVisible="{Binding IsActive}"
+                   Foreground="#2F6FEB"
+                   VerticalAlignment="Center"
+                   Margin="0,0,4,0" />
+        <TextBlock Grid.Column="1"
+                   Text="{Binding Title}"
+                   FontWeight="SemiBold"
+                   VerticalAlignment="Center"
+                   Margin="0,0,8,0" />
+        <Button Grid.Column="2"
+                Content="←"
+                Command="{Binding BackCommand}"
+                ToolTip.Tip="后退（⌘[）"
+                Padding="6,2"
+                Margin="0,0,4,0" />
+        <Button Grid.Column="3"
+                Content="→"
+                Command="{Binding ForwardCommand}"
+                ToolTip.Tip="前进（⌘]）"
+                Padding="6,2"
+                Margin="0,0,4,0" />
+        <Button Grid.Column="4"
+                Content="↑"
+                Command="{Binding GoUpCommand}"
+                ToolTip.Tip="上一级（Backspace / ⌘↑）"
+                Padding="6,2"
+                Margin="0,0,4,0" />
+        <Button Grid.Column="5"
+                Content="⟳"
+                Command="{Binding RefreshCommand}"
+                ToolTip.Tip="刷新"
+                Padding="6,2"
+                Margin="0,0,4,0" />
+        <Button Grid.Column="6"
+                Content="隐藏"
+                Command="{Binding ToggleHiddenCommand}"
+                ToolTip.Tip="显示/隐藏以 . 开头的文件"
+                Padding="6,2"
+                Margin="0,0,6,0" />
+        <TextBox x:Name="PathBox"
+                 Grid.Column="7"
+                 Text="{Binding PathInput}"
+                 KeyDown="OnPathKeyDown"
+                 FontSize="12"
+                 MinWidth="80"
+                 VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+
+    <Border DockPanel.Dock="Top"
+            Padding="8,4"
+            BorderThickness="0,0,0,1"
+            BorderBrush="#22000000">
+      <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                    VerticalScrollBarVisibility="Disabled">
+        <ItemsControl ItemsSource="{Binding Breadcrumbs}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" Spacing="2" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:BreadcrumbSegment">
+              <Button Content="{Binding Name}"
+                      Tag="{Binding Path}"
+                      Click="OnBreadcrumbClick"
+                      Padding="6,2"
+                      FontSize="12"
+                      Background="Transparent"
+                      BorderThickness="0" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Border>
+
+    <Border DockPanel.Dock="Top"
+            Padding="8,2"
+            BorderThickness="0,0,0,1"
+            BorderBrush="#22000000">
+      <Grid ColumnDefinitions="24,*,70,90,130">
+        <Button Grid.Column="1"
+                Content="{Binding NameHeader}"
+                Command="{Binding SortByCommand}"
+                CommandParameter="Name"
+                HorizontalAlignment="Left"
+                Padding="4,1"
+                FontSize="11"
+                Background="Transparent"
+                BorderThickness="0" />
+        <Button Grid.Column="2"
+                Content="{Binding KindHeader}"
+                Command="{Binding SortByCommand}"
+                CommandParameter="Kind"
+                HorizontalAlignment="Left"
+                Padding="4,1"
+                FontSize="11"
+                Background="Transparent"
+                BorderThickness="0" />
+        <Button Grid.Column="3"
+                Content="{Binding SizeHeader}"
+                Command="{Binding SortByCommand}"
+                CommandParameter="Size"
+                HorizontalAlignment="Right"
+                Padding="4,1"
+                FontSize="11"
+                Background="Transparent"
+                BorderThickness="0" />
+        <Button Grid.Column="4"
+                Content="{Binding ModifiedHeader}"
+                Command="{Binding SortByCommand}"
+                CommandParameter="Modified"
+                HorizontalAlignment="Right"
+                Margin="0,0,8,0"
+                Padding="4,1"
+                FontSize="11"
+                Background="Transparent"
+                BorderThickness="0" />
+      </Grid>
+    </Border>
+
+    <Border DockPanel.Dock="Bottom"
+            IsVisible="{Binding IsOperating}"
+            Background="#F3F7FF"
+            Padding="8,4"
+            BorderThickness="0,1,0,1"
+            BorderBrush="#BBD1F5">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+        <TextBlock Text="{Binding OperationText}"
+                   FontSize="11"
+                   VerticalAlignment="Center" />
+        <ProgressBar Grid.Column="1"
+                     Maximum="1"
+                     Value="{Binding OperationFraction}"
+                     Height="8"
+                     VerticalAlignment="Center" />
+        <Button Grid.Column="2"
+                Content="取消"
+                Command="{Binding CancelOperationCommand}"
+                Padding="8,1"
+                FontSize="11" />
+      </Grid>
+    </Border>
+
+    <Border DockPanel.Dock="Bottom"
+            Padding="8,3"
+            BorderThickness="0,1,0,0"
+            BorderBrush="#22000000">
+      <Grid ColumnDefinitions="*,Auto,Auto">
+        <TextBlock Text="{Binding Status}"
+                   FontSize="11"
+                   Foreground="#88000000"
+                   TextTrimming="CharacterEllipsis" />
+        <TextBlock Grid.Column="1"
+                   Text="{Binding HiddenLabel}"
+                   FontSize="11"
+                   Foreground="#88000000"
+                   Margin="0,0,10,0" />
+        <TextBlock Grid.Column="2"
+                   Text="{Binding SelectionText}"
+                   FontSize="11"
+                   Foreground="#2F6FEB" />
+      </Grid>
+    </Border>
+
+    <Border DockPanel.Dock="Top"
+            IsVisible="{Binding HasError}"
+            Background="#FFF3F3"
+            Padding="8,4">
+      <TextBlock Text="{Binding ErrorMessage}" Foreground="#B00020" FontSize="12" />
+    </Border>
+
+    <Grid>
+      <ListBox x:Name="EntryList"
+               ItemsSource="{Binding Entries}"
+               SelectionMode="Multiple"
+               ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+               ScrollViewer.VerticalScrollBarVisibility="Auto"
+               PointerPressed="OnPanePointerPressed"
+               PointerMoved="OnEntryListPointerMoved"
+               SelectionChanged="OnEntrySelectionChanged"
+               DoubleTapped="OnEntryListDoubleTapped"
+               KeyDown="OnEntryListKeyDown">
+        <ListBox.ContextMenu>
+          <ContextMenu>
+            <MenuItem Header="打开" Click="OnContextOpen" />
+            <MenuItem Header="在 Finder 中显示" Click="OnContextReveal" />
+            <Separator />
+            <MenuItem Header="重命名…" Click="OnContextRename" />
+            <MenuItem Header="复制" Click="OnContextCopy" />
+            <MenuItem Header="剪切" Click="OnContextCut" />
+            <MenuItem Header="粘贴" Click="OnContextPaste" />
+            <Separator />
+            <MenuItem Header="新建文件夹…" Click="OnContextNewFolder" />
+            <MenuItem Header="移到废纸篓…" Click="OnContextDelete" />
+            <MenuItem Header="撤销上一步" Click="OnContextUndo" />
+          </ContextMenu>
+        </ListBox.ContextMenu>
+        <ListBox.ItemsPanel>
+          <ItemsPanelTemplate>
+            <VirtualizingStackPanel />
+          </ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:FileEntry">
+            <Grid ColumnDefinitions="24,*,70,90,130" Margin="0,2">
+              <Image Source="{Binding Icon}"
+                     Width="16"
+                     Height="16"
+                     Stretch="Uniform"
+                     VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1"
+                         Text="{Binding Name}"
+                         IsVisible="{Binding IsNotEditing}"
+                         VerticalAlignment="Center"
+                         TextTrimming="CharacterEllipsis" />
+              <TextBox Grid.Column="1"
+                       Text="{Binding EditName}"
+                       IsVisible="{Binding IsEditing}"
+                       KeyDown="OnRenameKeyDown"
+                       LostFocus="OnRenameLostFocus"
+                       AttachedToVisualTree="OnRenameAttachedToVisualTree"
+                       FontSize="12"
+                       Padding="2,0" />
+              <TextBlock Grid.Column="2"
+                         Text="{Binding KindText}"
+                         VerticalAlignment="Center"
+                         Foreground="#88000000"
+                         FontSize="11"
+                         TextTrimming="CharacterEllipsis" />
+              <TextBlock Grid.Column="3"
+                         Text="{Binding SizeText}"
+                         VerticalAlignment="Center"
+                         HorizontalAlignment="Right"
+                         Foreground="#88000000"
+                         FontSize="11" />
+              <TextBlock Grid.Column="4"
+                         Text="{Binding ModifiedText}"
+                         VerticalAlignment="Center"
+                         HorizontalAlignment="Right"
+                         Margin="0,0,8,0"
+                         Foreground="#88000000"
+                         FontSize="11" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+
+      <Border IsVisible="{Binding IsLoading}"
+              Background="#B0FFFFFF">
+        <StackPanel HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="8">
+          <ProgressBar IsIndeterminate="True" Width="160" />
+          <TextBlock Text="加载中… 如出现系统授权提示，请点“允许”"
+                     HorizontalAlignment="Center"
+                     FontSize="12"
+                     TextWrapping="Wrap"
+                     MaxWidth="360" />
+        </StackPanel>
+      </Border>
+
+      <TextBlock IsVisible="{Binding IsEmpty}"
+                 Text="空目录"
+                 HorizontalAlignment="Center"
+                 VerticalAlignment="Center"
+                 Foreground="#88000000" />
+    </Grid>
+  </DockPanel>
+</UserControl>

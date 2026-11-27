@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build native library
+        run: ./scripts/build-native.sh
+
+      - name: Restore
+        run: dotnet restore PaneDeck.sln
+
+      - name: Build
+        run: dotnet build PaneDeck.sln -c Release --no-restore
+
+      - name: Test
+        run: dotnet test PaneDeck.sln -c Release --no-build
+
+      - name: Package
+        if: github.ref == 'refs/heads/main'
+        run: ./scripts/package.sh
